@@ -148,3 +148,18 @@ Detailed design and release gates: [NEGOTIATED_FARES_AND_FLEETS.md](./NEGOTIATED
 - [ ] Add rate limiting/abuse protection, operations dashboard, support escalation, payment reconciliation and end-to-end delivery tests before live booking.
 
 **Release boundary:** the calculator is illustrative, and the form is an interest/enquiry submission only. No delivery is booked and no rider is assigned.
+
+
+## P1 — Driver/passenger identity, photo exchange and pickup verification (2026-12-01)
+
+| Requirement | Required behaviour | Implementation status |
+|---|---|---|
+| NIN verification | Driver and passenger verification through an authorised provider; store provider reference and outcome, not raw NIN by default. | Schema foundation added; provider selection, credentials, consent flow and live API integration outstanding |
+| Daily driver appearance | Driver submits a fresh in-app photo each Lagos working day; approved current-day photo required before driver can go online. | Database foundation and online-state guard added; capture, review/admin approval UI and secure Storage upload outstanding |
+| Driver-to-passenger exchange | Passenger receives assigned driver's current approved daily photo, name and approved vehicle details before pickup. | Participant summary view added; app screens and safe object delivery outstanding |
+| Passenger-to-driver exchange | Assigned driver receives passenger identity/photo for the trip; after 8pm photo is mandatory. | Photo metadata schema and Lagos-local after-hours flag added; capture, upload and exchange UI outstanding |
+| Pickup access code | Driver enters the last four digits of the passenger's registered phone number at pickup; trip-bound verification; trip cannot start until successful. | Server RPC and trip-start database guard added; driver UI, retry UX and end-to-end tests outstanding |
+| Safety evidence | Preserve trip-linked audit metadata; routine trip photos expire seven days after trip completion; incident/legal holds are restricted and reviewable. | Photo metadata/hold schema added; Storage bucket, deletion worker, hold/release admin workflow and audit access UI outstanding |
+| Authority disclosure | Provide relevant records only through documented lawful request handling, with scoped access and disclosure logs. | Operational process and admin tooling outstanding |
+
+**Release boundary:** Migration `20261201170000_lagosgo_identity_photo_pickup_safety.sql` is committed to the feature branch only. It has not been applied to Supabase. No NIN provider is configured, no private Storage bucket or deletion worker has been verified, and the web UI has not yet been wired to these RPCs. Do not represent these controls as live until migration, storage policies, client flows, admin workflows, automated tests and preview verification pass.
