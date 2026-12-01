@@ -152,7 +152,7 @@ begin
   if length(v_phone) < 4 or right(v_phone,4) <> p_code then
     insert into public.ride_events(ride_id,actor_user_id,event_type,details)
       values(p_ride_id,v_uid,'pickup_code_failed',jsonb_build_object('attempt',v_ride.pickup_verification_attempts + 1));
-    raise exception 'pickup_code_mismatch' using errcode='28000';
+    return jsonb_build_object('ok',false,'error','pickup_code_mismatch','attempts_remaining',greatest(0,4-v_ride.pickup_verification_attempts));
   end if;
 
   update public.rides
@@ -163,6 +163,25 @@ begin
   return jsonb_build_object('ok',true,'ride_id',p_ride_id,'verified_at',now());
 end;
 $$;
+
+-- Do not allow trip start until the assigned driver has verified the passenger's pickup code.
+create or replace function public.enforce_pickup_verification_before_trip_start()
+returns trigger
+language plpgsql set search_path = ''
+as $
+begin
+  if new.status = 'in_progress' and old.status is distinct from new.status
+     and new.pickup_verified_at is null then
+    raise exception 'pickup_verification_required' using errcode='42501';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists rides_require_pickup_verification on public.rides;
+create trigger rides_require_pickup_verification
+before update of status on public.rides
+for each row execute function public.enforce_pickup_verification_before_trip_start();
 
 -- Mark whether a passenger image is required based on Lagos local pickup time.
 create or replace function public.lagosgo_set_after_hours_photo_requirement(p_ride_id uuid)
