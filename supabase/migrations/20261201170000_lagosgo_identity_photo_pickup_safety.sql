@@ -22,9 +22,11 @@ create table if not exists public.driver_daily_appearance (
     check (verification_status in ('pending','approved','rejected','manual_review')),
   reviewed_at timestamptz,
   reviewer_user_id uuid references public.profiles(id),
-  expires_at timestamptz not null default (now() + interval '30 days'),
-  unique (driver_user_id, ((submitted_at at time zone 'Africa/Lagos')::date))
+  expires_at timestamptz not null default (now() + interval '30 days')
 );
+
+create unique index if not exists driver_daily_appearance_one_per_lagos_day_uq
+  on public.driver_daily_appearance(driver_user_id, ((submitted_at at time zone 'Africa/Lagos')::date));
 
 create index if not exists driver_daily_appearance_current_idx
   on public.driver_daily_appearance(driver_user_id, submitted_at desc);
