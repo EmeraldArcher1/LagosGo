@@ -81,6 +81,31 @@ select
 from public.rides r;
 
 -- Require a current approved daily photo before a driver can mark themselves online.
+create or replace function public.enforce_daily_driver_photo_before_online()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $
+begin
+  if new.is_online = true and (old.is_online = false or old.is_online is null) then
+    if not exists (
+      select 1 from public.driver_daily_appearance d
+      where d.driver_user_id = new.user_id
+        and d.verification_status = 'approved'
+        and (d.submitted_at at time zone 'Africa/Lagos')::date =
+            (now() at time zone 'Africa/Lagos')::date
+    ) then
+      raise exception 'daily_driver_photo_required' using errcode='42501';
+    end if;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists driver_daily_photo_required_before_online on public.driver_profiles;
+create trigger driver_daily_photo_required_before_online
+before update of is_online on public.driver_profiles
+for each row execute function public.enforce_daily_driver_photo_before_online();
+
 create or replace function public.lagosgo_driver_daily_photo_ready(p_driver_user_id uuid)
 returns boolean
 language sql stable security definer set search_path = ''
@@ -166,7 +191,15 @@ create policy identity_verification_self_read on public.identity_verification
 
 drop policy if exists driver_daily_appearance_owner_read on public.driver_daily_appearance;
 create policy driver_daily_appearance_owner_read on public.driver_daily_appearance
-  for select to authenticated using (driver_user_id = (select auth.uid()));
+  for select to authenticated using (
+    driver_user_id = (select auth.uid())
+    or exists (
+      select 1 from public.rides r
+      where r.driver_user_id = driver_daily_appearance.driver_user_id
+        and r.passenger_user_id = (select auth.uid())
+        and r.status in ('accepted','driver_en_route','arrived','in_progress','completed')
+    )
+  );
 
 drop policy if exists ride_safety_photos_participant_read on public.ride_safety_photos;
 create policy ride_safety_photos_participant_read on public.ride_safety_photos
