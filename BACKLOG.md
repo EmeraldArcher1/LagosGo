@@ -146,3 +146,24 @@ Detailed design and release gates: [NEGOTIATED_FARES_AND_FLEETS.md](./NEGOTIATED
 - [ ] Add rate limiting/abuse protection, operations dashboard, support escalation, payment reconciliation and end-to-end delivery tests before live booking.
 
 **Release boundary:** the calculator is illustrative, and the form is an interest/enquiry submission only. No delivery is booked and no rider is assigned.
+
+
+## P0 — Passenger safety and route-response programme (founder-approved direction)
+
+Passenger safety is a core brand and operating capability, not a decorative app feature. Detailed specification: [PASSENGER_SAFETY_AND_ROUTE_RESPONSE.md](./PASSENGER_SAFETY_AND_ROUTE_RESPONSE.md). JARVIS/FRIDAY governance: [JARVIS_FRIDAY_SAFETY_PROTOCOL.md](./JARVIS_FRIDAY_SAFETY_PROTOCOL.md).
+
+- [ ] Establish passenger safety policy and clear service limits; no unsupported rescue or response-time guarantees.
+- [ ] Design passenger-only in-app SOS; do not expose the passenger-SOS control in the driver app.
+- [ ] Build authenticated, trip-bound SOS events with idempotency, anti-replay, rate limiting, tamper-evident audit and server-side trip ownership checks.
+- [ ] Capture GPS coordinates with accuracy, timestamp and freshness; label last-known location honestly.
+- [ ] Define lawful telecom/public-safety escalation. Apps cannot independently triangulate handsets through cell towers; network-derived location requires an authorised provider and formal legal agreements.
+- [ ] Establish staffed safety desk, shift coverage, escalation matrix and tested communications before public SOS activation.
+- [ ] Vet, train, insure and contract route safety partners; they are not police or enforcement agents.
+- [ ] Build geospatial coverage registry and human-approved, case-scoped dispatch with partner acknowledgement and arrival status.
+- [ ] Add trusted-contact sharing only with explicit passenger opt-in and auditable, time-limited disclosure.
+- [ ] Complete legal review, NDPA assessment/DPIA, privacy notices, location permission disclosures, retention schedule, processor agreements and insurance/liability review.
+- [ ] Run tabletop and field drills before marking any corridor as covered.
+- [ ] Integrate JARVIS for evidence-based human decision support and FRIDAY for privacy-minimised monitoring. No autonomous emergency dispatch, location disclosure or case closure.
+- [ ] Complete security, abuse, GPS/network failure and incident-response testing.
+
+**Release rule:** public SOS remains disabled until staffed response, vetted partner coverage, tested escalation, lawful data handling and drills are in place. AI agents remain advisory and human-supervised.
