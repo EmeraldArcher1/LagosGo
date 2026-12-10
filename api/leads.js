@@ -33,7 +33,7 @@ module.exports = async function handler(req, res) {
   const travelDate = typeof body.travelDate === "string" ? body.travelDate.trim().slice(0, 40) : "";
   const passengers = typeof body.passengers === "string" ? body.passengers.trim().slice(0, 20) : "";
   const luggage = typeof body.luggage === "string" ? body.luggage.trim().slice(0, 80) : "";
-  if (!type || name.length < 2 || phone.length < 7 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || body.consent !== true
+  if (!type || name.length < 2 || phone.length < 7 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || body.consent !== true
     || (body.type === "driver" && body.vehicleStandards !== true)
     || (body.type === "market" && (!marketRole || !marketZone || !pickupLandmark || !destinationLandmark || !goods || !quantity || !deliveryMode))
     || (body.type === "airport" && (!airportTripType || !travelDate || !passengers || !luggage || !area))) {
@@ -55,7 +55,7 @@ module.exports = async function handler(req, res) {
       "Passengers: " + passengers, "Luggage: " + luggage
     ] : []),
     "", "Additional details:", details || "None supplied"
-  ].join("\\n");
+  ].join("\n");
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
