@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5c400">
+  <meta name="description" content="Register interest in LagosGo airport transfers in Lagos. Pre-launch customer and travel-partner enquiries.">
+  <title>LagosGo Airport Transfers | Founding Customer Interest</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .airport-wrap{max-width:680px;margin:0 auto;padding:24px 20px 70px}
+    .airport-hero{background:#171717;color:#fff;border-radius:20px;padding:26px 22px;margin:20px 0}
+    .airport-hero .eyebrow{color:#f5c400}
+    .airport-hero h1{font-size:clamp(30px,7vw,46px);line-height:1.02;letter-spacing:-1.7px;margin:0 0 12px}
+    .airport-hero p{font-size:14px;line-height:1.6;color:#e5e2d8;margin:0}
+    .airport-form{background:#fff;border:1px solid #e8e5da;border-radius:18px;padding:20px}
+    .airport-form h2{margin:0 0 5px;font-size:21px}
+    .airport-form>p{font-size:12px;line-height:1.5;color:#74736d;margin:0 0 18px}
+    .field{display:grid;gap:6px;margin:13px 0}
+    .field label{font-size:11px;font-weight:800}
+    .field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #dedbd1;border-radius:10px;font:inherit;font-size:14px;background:#fff}
+    .field textarea{min-height:80px;resize:vertical}
+    .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .consent{display:flex;gap:9px;align-items:flex-start;font-size:11px;line-height:1.45;color:#625f55;margin:16px 0}
+    .consent input{margin-top:2px}
+    .submit{width:100%;border:2px solid #171717;background:#f5c400;border-radius:11px;padding:14px;font-weight:900;font-size:14px}
+    .notice{font-size:11px;line-height:1.5;color:#74736d;margin:14px 0}
+    #result{font-size:12px;line-height:1.5;margin-top:12px}
+    @media(max-width:480px){.field-grid{grid-template-columns:1fr}.airport-wrap{padding-left:14px;padding-right:14px}}
+  </style>
+</head>
+<body>
+  <main class="airport-wrap">
+    <a class="brand" href="/" aria-label="LagosGo home"><span class="brand-mark">L</span><span>Lagos<span class="brand-light">Go</span><small>MOVE YOUR WAY</small></span></a>
+    <section class="airport-hero">
+      <p class="eyebrow">LAGOS AIRPORT TRANSFER PILOT</p>
+      <h1>Your arrival.<br>Better connected.</h1>
+      <p>LagosGo is preparing an airport-transfer service for passengers travelling to and from Murtala Muhammed International Airport. Register your interest to help shape the pilot and receive launch information.</p>
+    </section>
+    <section class="airport-form">
+      <h2>Join the founding customer list</h2>
+      <p>This is an expression of interest, not a confirmed booking. We will contact you when service availability, partner vehicles and pricing are verified.</p>
+      <form id="airportInterestForm">
+        <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required minlength="2" maxlength="120"></div>
+        <div class="field-grid">
+          <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" autocomplete="tel" required minlength="7" maxlength="50"></div>
+          <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="180"></div>
+        </div>
+        <div class="field"><label for="airportTripType">What journey do you need?</label><select id="airportTripType" name="airportTripType" required><option value="">Select one</option><option>Airport pickup — arrivals to Lagos destination</option><option>Airport drop-off — Lagos destination to airport</option><option>Both pickup and drop-off</option><option>Regular business / staff airport transfers</option></select></div>
+        <div class="field"><label for="area">Pickup or destination area / landmark</label><input id="area" name="area" required maxlength="160" placeholder="e.g. Ikeja, Lekki, Ikoyi, Yaba"></div>
+        <div class="field-grid">
+          <div class="field"><label for="travelDate">Expected travel date</label><input id="travelDate" name="travelDate" type="date" required></div>
+          <div class="field"><label for="passengers">Number of passengers</label><select id="passengers" name="passengers" required><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5 or more</option></select></div>
+        </div>
+        <div class="field"><label for="luggage">Luggage requirement</label><select id="luggage" name="luggage" required><option value="">Select</option><option>Hand luggage only</option><option>1–2 suitcases</option><option>3–4 suitcases</option><option>Large / excess luggage</option></select></div>
+        <div class="field"><label for="organization">Company or hotel (optional)</label><input id="organization" name="organization" maxlength="180"></div>
+        <div class="field"><label for="details">Anything else we should know? (optional)</label><textarea id="details" name="details" maxlength="1800" placeholder="Flight timing, child seats, accessibility needs, return journey, recurring travel, etc."></textarea></div>
+        <label class="consent"><input type="checkbox" id="consent" required><span>I agree that LagosGo may contact me about this pre-launch enquiry and handle my details for that purpose. I understand this is not a booking.</span></label>
+        <button class="submit" id="submitBtn" type="submit">Register my interest</button>
+        <p id="result" role="status" aria-live="polite"></p>
+      </form>
+      <p class="notice">LagosGo is currently validating customer demand and transport partners. No airport concession, official airport partnership, exclusive pickup access or guaranteed vehicle availability is being claimed. Do not submit payment or sensitive identity documents through this form.</p>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById("airportInterestForm");
+    const result = document.getElementById("result");
+    const button = document.getElementById("submitBtn");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const payload = Object.fromEntries(data.entries());
+      payload.type = "airport";
+      payload.consent = document.getElementById("consent").checked;
+      button.disabled = true;
+      button.textContent = "Submitting…";
+      result.textContent = "";
+      try {
+        const response = await fetch("/api/leads", {
+          method: "POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify(payload)
+        });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.message || "We could not submit your enquiry.");
+        result.textContent = "Thank you. Your interest has been received by the LagosGo pilot team.";
+        form.reset();
+      } catch (error) {
+        result.textContent = error.message || "Submission failed. Please try again later.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Register my interest";
+      }
+    });
+  </script>
+</body>
+</html>
