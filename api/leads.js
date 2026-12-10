@@ -12,7 +12,10 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: "lead_intake_not_configured", message: "Pilot registration is not accepting submissions yet. Please try again later." });
   }
   const body = req.body || {};
-  const type = body.type === "corporate" ? "Corporate transport enquiry" : body.type === "driver" ? "Driver / fleet pilot application" : body.type === "market" ? "Market delivery pilot enquiry" : "";
+  const type = body.type === "corporate" ? "Corporate transport enquiry"
+    : body.type === "driver" ? "Driver / fleet pilot application"
+    : body.type === "market" ? "Market delivery pilot enquiry"
+    : body.type === "airport" ? "Airport transfer founding-customer enquiry" : "";
   const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : "";
   const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 50) : "";
   const email = typeof body.email === "string" ? body.email.trim().slice(0, 180) : "";
@@ -26,25 +29,33 @@ module.exports = async function handler(req, res) {
   const goods = typeof body.goods === "string" ? body.goods.trim().slice(0, 220) : "";
   const quantity = typeof body.quantity === "string" ? body.quantity.trim().slice(0, 120) : "";
   const deliveryMode = typeof body.deliveryMode === "string" ? body.deliveryMode.trim().slice(0, 80) : "";
-  if (!type || name.length < 2 || phone.length < 7 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || body.consent !== true || (body.type === "driver" && body.vehicleStandards !== true) || (body.type === "market" && (!marketRole || !marketZone || !pickupLandmark || !destinationLandmark || !goods || !quantity || !deliveryMode))) {
+  const airportTripType = typeof body.airportTripType === "string" ? body.airportTripType.trim().slice(0, 80) : "";
+  const travelDate = typeof body.travelDate === "string" ? body.travelDate.trim().slice(0, 40) : "";
+  const passengers = typeof body.passengers === "string" ? body.passengers.trim().slice(0, 20) : "";
+  const luggage = typeof body.luggage === "string" ? body.luggage.trim().slice(0, 80) : "";
+  if (!type || name.length < 2 || phone.length < 7 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || body.consent !== true
+    || (body.type === "driver" && body.vehicleStandards !== true)
+    || (body.type === "market" && (!marketRole || !marketZone || !pickupLandmark || !destinationLandmark || !goods || !quantity || !deliveryMode))
+    || (body.type === "airport" && (!airportTripType || !travelDate || !passengers || !luggage || !area))) {
     return res.status(400).json({ error: "invalid_form", message: "Check the required details and consent checkbox, then try again." });
   }
   const textBody = [
     type, "", "Name: " + name, "Phone: " + phone, "Email: " + email,
-    "Operating area: " + (area || "Not supplied"),
+    "Operating area / pickup or destination: " + (area || "Not supplied"),
     "Organisation / fleet / vehicle: " + (organization || "Not supplied"),
     "Vehicle standards confirmed: " + (body.type === "driver" && body.vehicleStandards === true ? "Yes, subject to inspection" : "Not applicable"),
     ...(body.type === "market" ? [
-      "Market role: " + marketRole,
-      "Market / pickup zone: " + marketZone,
-      "Pickup landmark / stall: " + pickupLandmark,
-      "Delivery area / landmark: " + destinationLandmark,
-      "Goods and package size: " + goods,
-      "Usual quantity / order volume: " + quantity,
+      "Market role: " + marketRole, "Market / pickup zone: " + marketZone,
+      "Pickup landmark / stall: " + pickupLandmark, "Delivery area / landmark: " + destinationLandmark,
+      "Goods and package size: " + goods, "Usual quantity / order volume: " + quantity,
       "Preferred delivery mode: " + deliveryMode
     ] : []),
+    ...(body.type === "airport" ? [
+      "Airport journey type: " + airportTripType, "Travel date: " + travelDate,
+      "Passengers: " + passengers, "Luggage: " + luggage
+    ] : []),
     "", "Additional details:", details || "None supplied"
-  ].join("\n");
+  ].join("\\n");
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
