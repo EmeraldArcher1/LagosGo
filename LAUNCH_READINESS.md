@@ -63,3 +63,20 @@ Route estimates are not guarantees; traffic and road conditions change. The curr
 ## PWA install
 
 The PWA is the early access route. Test **Install app** on supported Android browsers and **Safari → Share → Add to Home Screen** on iPhone. The service worker caches the interface shell; it does not make live ride requests work offline. Native Android/iOS builds and store submissions come after end-to-end pilot testing.
+
+
+## Passenger safety and route-response launch gate
+
+See [PASSENGER_SAFETY_AND_ROUTE_RESPONSE.md](./PASSENGER_SAFETY_AND_ROUTE_RESPONSE.md) and [JARVIS_FRIDAY_SAFETY_PROTOCOL.md](./JARVIS_FRIDAY_SAFETY_PROTOCOL.md).
+
+- [ ] Passenger-only SOS interaction designed and accessibility-tested.
+- [ ] Authenticated, trip-bound emergency API with rate limits, idempotency, anti-replay and audit trail.
+- [ ] GPS capture stores accuracy, timestamp and freshness; last-known location is never labelled live.
+- [ ] Human-staffed safety desk, shift cover, escalation tree and tested phone/data fallbacks.
+- [ ] Route partners vetted, trained, insured, contracted and coverage-drill verified.
+- [ ] Partner dispatch is human-authorised and case-scoped; no public broadcast of passenger coordinates.
+- [ ] Formal telecom/public-safety agreements before network-derived location capability. No unsupported triangulation-radius claims.
+- [ ] Privacy impact assessment, location consent, data minimisation, retention/deletion and incident evidence policy approved.
+- [ ] JARVIS/FRIDAY feeds use minimised case references and aggregate status by default; human approval for sensitive case context.
+- [ ] Drills passed for GPS loss, poor network, stale coordinates, false alarms, unavailable partners and passenger unable to speak.
+- [ ] Public SOS remains disabled until all gates pass; no guaranteed-rescue or response-time marketing claim.
