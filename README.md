@@ -33,7 +33,7 @@ See [PRODUCT_BOUNDARIES.md](./PRODUCT_BOUNDARIES.md) for the mandatory separatio
 
 ## Product roadmap and implementation backlog
 
-See [BACKLOG.md](./BACKLOG.md) for priorities, acceptance criteria and status. The delivery order is:
+See [BACKLOG.md](./BACKLOG.md) for priorities, acceptance criteria and status. The mutual identity, after-hours photo and pickup-verification requirements are specified in [SAFETY_IDENTITY_PICKUP_VERIFICATION_SPEC.md](./docs/SAFETY_IDENTITY_PICKUP_VERIFICATION_SPEC.md). The delivery order is:
 
 1. **Verify the existing repository, deployment, environment configuration and tests.**
 2. **Operational ride MVP:** authentication and driver/vehicle verification; durable ride records; availability and atomic dispatch; road-ETA matching; trip lifecycle; payment/earnings ledger; safety/support; automated tests.
